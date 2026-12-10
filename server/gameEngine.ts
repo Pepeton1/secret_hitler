@@ -549,7 +549,12 @@ export class GameManager {
         player.roleCard = ASSETS.cards.hitler;
         player.partyCard = ASSETS.cards.partyFascist;
       }
-      player.strategicTip = tips[idx % tips.length];
+      if (role === 'HITLER' && count >= 7) {
+        player.strategicTip =
+          'No conoces a tus compañeros fascistas, pero ellos sí saben quién eres. Juega como un liberal más para ganarte la confianza del grupo.';
+      } else {
+        player.strategicTip = tips[idx % tips.length];
+      }
     });
 
     // 3. Initialize deck & board state
@@ -745,8 +750,8 @@ export class GameManager {
 
     const reason =
       room.lastEnactedSource === 'CHAOS'
-        ? 'Promulgación forzosa por caos electoral'
-        : `Ley ${room.lastEnactedPolicy === 'LIBERAL' ? 'Liberal' : 'Fascista'} promulgada`;
+        ? 'Promulgación forzosa por caos electoral · Ya pueden hablar y debatir'
+        : `Ley ${room.lastEnactedPolicy === 'LIBERAL' ? 'Liberal' : 'Fascista'} promulgada · Ya pueden hablar y debatir`;
     this.finishRoundToNextNomination(room, reason);
   }
 
@@ -1045,7 +1050,7 @@ export class GameManager {
       this.ensureDrawPileHasThree(room);
       this.finishRoundToNextNomination(
         room,
-        'Veto Aprobado — Ambas políticas descartadas (Marcador +1)'
+        'Veto Aprobado — Ambas políticas descartadas (Marcador +1) · Ya pueden hablar'
       );
       return;
     }

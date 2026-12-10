@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Eye, ShieldAlert, Skull } from 'lucide-react';
+import { AlertTriangle, BookOpen, Eye, ShieldAlert, Skull } from 'lucide-react';
 import { ASSETS } from '../shared/assets.ts';
 import { POWER_DETAILS } from '../shared/gameContent.ts';
 import type {
@@ -31,6 +31,7 @@ export function MobilePlayerView({
   const [selectedTargetId, setSelectedTargetId] = useState<string | null>(null);
   const [selectedPolicyIdx, setSelectedPolicyIdx] = useState<number | null>(null);
   const [quickRoleOverlay, setQuickRoleOverlay] = useState(false);
+  const [confirmExecOpen, setConfirmExecOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
 
   // Reset local selections whenever phase changes
@@ -38,11 +39,31 @@ export function MobilePlayerView({
     setSelectedTargetId(null);
     setSelectedPolicyIdx(null);
     setHoldingPartyCard(false);
+    setConfirmExecOpen(false);
     if (publicState.phase === 'ROLE_REVEAL') {
       setHasPeekedOnce(false);
       setHoldingRole(false);
     }
   }, [publicState.phase, publicState.roundNumber]);
+
+  const roleGoal =
+    privateState.role === 'LIBERAL'
+      ? {
+          title: 'Objetivo Liberal',
+          text: 'Promulguen 5 Leyes Liberales o ejecuten a Hitler. No sabes quién es aliado.',
+          isLiberal: true,
+        }
+      : privateState.role === 'HITLER'
+        ? {
+            title: 'Tu objetivo como Hitler',
+            text: 'Promulguen 6 Leyes Fascistas o sé elegido Canciller cuando ya haya 3+ leyes fascistas.',
+            isLiberal: false,
+          }
+        : {
+            title: 'Objetivo Fascista',
+            text: 'Promulguen 6 Leyes Fascistas o elijan a Hitler como Canciller tras 3+ leyes fascistas.',
+            isLiberal: false,
+          };
 
   const startHoldRole = () => {
     setHoldingRole(true);
@@ -189,13 +210,13 @@ export function MobilePlayerView({
                 </div>
               </>
             ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center gap-2.5">
+              <div className="w-full h-full flex flex-col items-center justify-center gap-2">
                 <div className="flex items-center justify-center gap-3 min-h-0">
                   {privateState.roleCard && (
                     <img
                       src={privateState.roleCard}
                       alt={`Tu rol: ${privateState.role}`}
-                      className="max-h-[30dvh] w-auto rounded-xl shadow-xl object-contain pointer-events-none"
+                      className="max-h-[24dvh] w-auto rounded-xl shadow-xl object-contain pointer-events-none"
                       referrerPolicy="no-referrer"
                     />
                   )}
@@ -203,18 +224,35 @@ export function MobilePlayerView({
                     <img
                       src={privateState.partyCard}
                       alt={`Partido: ${privateState.party}`}
-                      className="max-h-[22dvh] w-auto rounded-lg shadow-lg object-contain pointer-events-none"
+                      className="max-h-[18dvh] w-auto rounded-lg shadow-lg object-contain pointer-events-none"
                       referrerPolicy="no-referrer"
                     />
                   )}
                 </div>
 
+                <div
+                  className={`w-full rounded-xl px-3 py-1.5 text-center border ${
+                    roleGoal.isLiberal
+                      ? 'bg-[#458997]/15 border-[#458997]/40'
+                      : 'bg-[#DF4A30]/12 border-[#DF4A30]/35'
+                  }`}
+                >
+                  <div
+                    className={`text-[10px] uppercase tracking-wider font-semibold ${
+                      roleGoal.isLiberal ? 'text-[#73C4D4]' : 'text-[#FF9985]'
+                    }`}
+                  >
+                    {roleGoal.title}
+                  </div>
+                  <p className="text-[11px] leading-snug text-[#F4E9D7]">{roleGoal.text}</p>
+                </div>
+
                 {privateState.knownAllies.length > 0 ? (
-                  <div className="w-full rounded-xl bg-[#DF4A30]/15 border border-[#DF4A30]/40 px-3 py-2 text-center">
-                    <div className="text-[11px] uppercase tracking-wider font-semibold text-[#FF9985] mb-1">
+                  <div className="w-full rounded-xl bg-[#DF4A30]/15 border border-[#DF4A30]/40 px-3 py-1.5 text-center">
+                    <div className="text-[10px] uppercase tracking-wider font-semibold text-[#FF9985] mb-0.5">
                       Tus aliados secretos
                     </div>
-                    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-[#F4E9D7]">
+                    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 text-xs text-[#F4E9D7]">
                       {privateState.knownAllies.map((ally) => (
                         <span key={ally.id}>
                           <strong>{ally.name}</strong> ({ally.role})
@@ -223,11 +261,11 @@ export function MobilePlayerView({
                     </div>
                   </div>
                 ) : (
-                  <div className="w-full rounded-xl bg-[#1D1B19]/90 border border-[#F4E9D7]/10 px-3 py-2 text-center">
-                    <div className="text-[11px] uppercase tracking-wider font-semibold text-[#D6A84A] mb-0.5">
+                  <div className="w-full rounded-xl bg-[#1D1B19]/90 border border-[#F4E9D7]/10 px-3 py-1.5 text-center">
+                    <div className="text-[10px] uppercase tracking-wider font-semibold text-[#D6A84A] mb-0.5">
                       Recomendación estratégica
                     </div>
-                    <p className="text-xs leading-snug text-[#E6DAC7]">
+                    <p className="text-[11px] leading-snug text-[#E6DAC7]">
                       {privateState.strategicTip}
                     </p>
                   </div>
@@ -348,15 +386,21 @@ export function MobilePlayerView({
 
   // Quick role overlay modal when holding footer button
   const QuickRoleOverlay = quickRoleOverlay ? (
-    <div className="fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-6 text-center gap-4 pointer-events-none">
+    <div className="fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-6 text-center gap-3 pointer-events-none">
       {privateState.roleCard && (
         <img
           src={privateState.roleCard}
           alt={privateState.role || ''}
-          className="max-h-[50dvh] w-auto rounded-xl shadow-2xl object-contain"
+          className="max-h-[44dvh] w-auto rounded-xl shadow-2xl object-contain"
           referrerPolicy="no-referrer"
         />
       )}
+      <div className="max-w-xs text-xs text-[#E6DAC7] bg-[#262320] border border-[#F4E9D7]/15 rounded-xl px-4 py-2">
+        <strong className={roleGoal.isLiberal ? 'text-[#73C4D4]' : 'text-[#FF9985]'}>
+          {roleGoal.title}:
+        </strong>{' '}
+        {roleGoal.text}
+      </div>
       {privateState.knownAllies.length > 0 && (
         <div className="text-xs text-[#F4E9D7] bg-[#DF4A30]/20 border border-[#DF4A30]/40 rounded-xl px-4 py-2">
           Aliados:{' '}
@@ -372,14 +416,21 @@ export function MobilePlayerView({
     const eligiblePlayers = publicState.players.filter((p) =>
       privateState.eligibleChancellorIds.includes(p.id)
     );
+    const blockedPlayers = publicState.players.filter(
+      (p) =>
+        p.alive &&
+        p.id !== candidate?.id &&
+        !privateState.eligibleChancellorIds.includes(p.id)
+    );
+    const aliveCount = publicState.players.filter((p) => p.alive).length;
     const chosen = eligiblePlayers.find((p) => p.id === selectedTargetId);
 
     return (
       <div className="h-dvh w-screen overflow-hidden bg-broadsheet flex flex-col justify-between">
         {MobileHeader}
         {isPresidentialCandidate ? (
-          <main className="flex-1 min-h-0 flex flex-col justify-between p-4 gap-3">
-            <div className="space-y-1 shrink-0">
+          <main className="flex-1 min-h-0 flex flex-col justify-between p-4 gap-2.5">
+            <div className="space-y-0.5 shrink-0">
               <div className="text-xs font-semibold uppercase tracking-wider text-[#DF4A30]">
                 Eres Candidato a Presidente
               </div>
@@ -407,6 +458,19 @@ export function MobilePlayerView({
                 );
               })}
             </div>
+
+            {blockedPlayers.length > 0 && (
+              <div className="rounded-xl bg-[#262320]/90 border border-[#F4E9D7]/10 px-3 py-2 text-[11px] leading-snug text-[#B6AA99] shrink-0">
+                <span className="text-[#D6A84A] font-semibold">No elegibles esta ronda: </span>
+                {blockedPlayers
+                  .map(
+                    (p) =>
+                      `${p.name} (${p.isLastChancellor ? 'Últ. Canciller' : 'Últ. Presidente'})`
+                  )
+                  .join(', ')}
+                {aliveCount === 5 && ' · Con 5 vivos, el último Presidente sí es elegible.'}
+              </div>
+            )}
 
             <button
               type="button"
@@ -451,19 +515,43 @@ export function MobilePlayerView({
   // 6. ELECTION VOTING & VOTE RESULT
   if (publicState.phase === 'ELECTION_VOTING' || publicState.phase === 'VOTE_RESULT') {
     const isResult = publicState.phase === 'VOTE_RESULT';
+    const alivePlayers = publicState.players.filter((p) => p.alive);
+    const votedCount = alivePlayers.filter((p) => p.hasVoted).length;
+    const hitlerDanger = publicState.fascistPolicies >= 3;
+    const chaosDanger = publicState.electionTracker === 2;
 
     return (
       <div className="h-dvh w-screen overflow-hidden bg-broadsheet flex flex-col justify-between">
         {MobileHeader}
-        <main className="flex-1 min-h-0 flex flex-col justify-between p-4 gap-3">
-          <div className="bg-[#262320] border border-[#F4E9D7]/12 rounded-xl p-3 text-center space-y-1 shrink-0">
-            <div className="text-[11px] uppercase tracking-wider text-[#D6A84A]">
-              Fórmula propuesta
+        <main className="flex-1 min-h-0 flex flex-col justify-between p-4 gap-2.5">
+          <div className="space-y-2 shrink-0">
+            <div className="bg-[#262320] border border-[#F4E9D7]/12 rounded-xl p-2.5 text-center space-y-0.5">
+              <div className="text-[11px] uppercase tracking-wider text-[#D6A84A]">
+                Fórmula propuesta
+              </div>
+              <div className="text-sm text-[#F4E9D7]">
+                Pres: <strong>{candidate?.name}</strong> <span className="mx-1">·</span> Canc:{' '}
+                <strong>{nominatedChancellor?.name}</strong>
+              </div>
             </div>
-            <div className="text-sm text-[#F4E9D7]">
-              Pres: <strong>{candidate?.name}</strong> <span className="mx-1">·</span> Canc:{' '}
-              <strong>{nominatedChancellor?.name}</strong>
-            </div>
+
+            {!isResult && (hitlerDanger || chaosDanger) && (
+              <div className="rounded-xl bg-[#DF4A30]/15 border border-[#DF4A30]/45 px-3 py-1.5 text-center text-[11px] leading-snug text-[#FFB3A6] space-y-0.5">
+                {hitlerDanger && (
+                  <div>
+                    <strong>¡Alerta (3+ fascistas)!</strong> Si{' '}
+                    <strong>{nominatedChancellor?.name}</strong> es Hitler y gana, pierden los
+                    Liberales.
+                  </div>
+                )}
+                {chaosDanger && (
+                  <div className="text-[#F4E9D7]">
+                    <strong>Marcador 2/3:</strong> otro rechazo promulgará la primera carta del mazo
+                    al azar.
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {isResult ? (
@@ -481,13 +569,14 @@ export function MobilePlayerView({
               </div>
             </div>
           ) : (
-            <div className="flex-1 min-h-0 flex flex-col justify-center gap-3">
+            <div className="flex-1 min-h-0 flex flex-col justify-center gap-2.5">
               <div className="text-center space-y-0.5">
                 <h1 className="font-display text-2xl uppercase tracking-wide text-[#F4E9D7]">
                   Emite tu voto secreto
                 </h1>
-                <p className="text-xs text-[#B6AA99]">
-                  Puedes cambiar tu voto mientras falten jugadores por votar
+                <p className="text-[11px] text-[#B6AA99]">
+                  Empate o mayoría Nein rechaza · Votos: {votedCount}/{alivePlayers.length} (puedes
+                  cambiar hasta que voten todos)
                 </p>
               </div>
 
@@ -504,7 +593,7 @@ export function MobilePlayerView({
                   <img
                     src={ASSETS.cards.voteJa}
                     alt="Votar Ja! (Sí)"
-                    className="w-full max-h-[26dvh] object-contain rounded-lg"
+                    className="w-full max-h-[24dvh] object-contain rounded-lg"
                     referrerPolicy="no-referrer"
                   />
                   <span className="text-xs font-semibold text-[#F4E9D7]">
@@ -524,7 +613,7 @@ export function MobilePlayerView({
                   <img
                     src={ASSETS.cards.voteNein}
                     alt="Votar Nein (No)"
-                    className="w-full max-h-[26dvh] object-contain rounded-lg"
+                    className="w-full max-h-[24dvh] object-contain rounded-lg"
                     referrerPolicy="no-referrer"
                   />
                   <span className="text-xs font-semibold text-[#F4E9D7]">
@@ -900,7 +989,10 @@ export function MobilePlayerView({
                   type="button"
                   disabled={!chosenTarget}
                   onClick={() => {
-                    if (chosenTarget) {
+                    if (!chosenTarget) return;
+                    if (publicState.activePower === 'EXECUTION') {
+                      setConfirmExecOpen(true);
+                    } else {
                       send({ type: 'PLAYER_EXEC_SELECT_TARGET', targetId: chosenTarget.id });
                     }
                   }}
@@ -918,6 +1010,50 @@ export function MobilePlayerView({
                         : `Elegir a ${chosenTarget.name}`
                     : 'Selecciona un jugador'}
                 </button>
+
+                {confirmExecOpen && chosenTarget && publicState.activePower === 'EXECUTION' && (
+                  <div
+                    role="dialog"
+                    aria-modal="true"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-5"
+                  >
+                    <div className="w-full max-w-sm rounded-2xl bg-[#262320] border border-[#DF4A30]/50 p-5 space-y-4 shadow-2xl">
+                      <div className="flex items-start gap-3">
+                        <div className="p-2 rounded-xl bg-[#DF4A30]/20 shrink-0">
+                          <AlertTriangle className="w-5 h-5 text-[#DF4A30]" />
+                        </div>
+                        <div className="space-y-1">
+                          <h2 className="font-display text-xl uppercase text-[#F4E9D7]">
+                            ¿Ejecutar a {chosenTarget.name}?
+                          </h2>
+                          <p className="text-xs text-[#E6DAC7]/90 leading-relaxed">
+                            Esta acción es irreversible. Si es Hitler ganan los Liberales; si no,
+                            quedará fuera de la partida sin revelar su rol.
+                          </p>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => setConfirmExecOpen(false)}
+                          className="min-h-[44px] rounded-xl bg-[#35312D] text-xs font-semibold text-[#F4E9D7] cursor-pointer"
+                        >
+                          Cancelar
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setConfirmExecOpen(false);
+                            send({ type: 'PLAYER_EXEC_SELECT_TARGET', targetId: chosenTarget.id });
+                          }}
+                          className="min-h-[44px] rounded-xl bg-[#DF4A30] text-xs font-semibold text-[#F4E9D7] cursor-pointer"
+                        >
+                          Sí, ejecutar
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </>
             )}
 
@@ -950,7 +1086,7 @@ export function MobilePlayerView({
                           : ASSETS.cards.partyBack
                       }
                       alt="Tarjeta de afiliación partidaria"
-                      className="max-h-[38dvh] w-auto rounded-xl shadow-2xl object-contain pointer-events-none"
+                      className="max-h-[34dvh] w-auto rounded-xl shadow-2xl object-contain pointer-events-none"
                       referrerPolicy="no-referrer"
                     />
                     <span className="text-xs font-semibold text-[#D6A84A]">
@@ -958,6 +1094,10 @@ export function MobilePlayerView({
                         ? `Partido: ${privateState.investigatedResult.party}`
                         : 'Mantén presionada la tarjeta para ver en secreto'}
                     </span>
+                    <p className="text-[11px] text-[#B6AA99] text-center max-w-xs">
+                      Nota: solo revela el Partido (Liberal o Fascista). Hitler también aparece como
+                      Fascista.
+                    </p>
                   </div>
 
                   <button

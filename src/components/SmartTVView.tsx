@@ -1049,68 +1049,94 @@ export function SmartTVView({
                 {publicState.subAnnouncement}
               </p>
             )}
+            {publicState.phase === 'ELECTION_VOTING' &&
+              (publicState.fascistPolicies >= 3 || publicState.electionTracker === 2) && (
+                <p className="text-xs font-semibold text-[#FFB3A6] truncate">
+                  {publicState.fascistPolicies >= 3
+                    ? `¡Alerta (3+ fascistas)! Si ${nominatedChancellor?.name} es Hitler y gana, pierden los Liberales.`
+                    : ''}
+                  {publicState.fascistPolicies >= 3 && publicState.electionTracker === 2 ? ' · ' : ''}
+                  {publicState.electionTracker === 2
+                    ? 'Marcador 2/3: otro rechazo activa Caos Electoral.'
+                    : ''}
+                </p>
+              )}
           </div>
         </div>
 
         {/* Right: Contextual Formula / Voting Cards */}
-        {isVotingPhase && (
-          <div className="flex items-center gap-4 shrink-0">
-            <div className="hidden xl:flex flex-col text-right text-xs text-[#E6DAC7] pr-2 border-r border-[#F4E9D7]/10">
-              <span>
-                Pres: <strong className="text-[#F4E9D7]">{candidate?.name}</strong>
-              </span>
-              <span>
-                Canc: <strong className="text-[#F4E9D7]">{nominatedChancellor?.name}</strong>
-              </span>
-            </div>
+        {isVotingPhase &&
+          (() => {
+            const aliveVoters = publicState.players.filter((p) => p.alive);
+            const compactGrid = aliveVoters.length >= 8;
 
-            <div className="flex items-center gap-2.5">
-              {publicState.players
-                .filter((p) => p.alive)
-                .map((p) => {
-                  const revealed = publicState.phase === 'VOTE_RESULT' && p.revealedVote;
-                  const voteImg =
-                    p.revealedVote === 'JA'
-                      ? ASSETS.cards.voteJa
-                      : p.revealedVote === 'NEIN'
-                        ? ASSETS.cards.voteNein
-                        : ASSETS.cards.voteBack;
+            return (
+              <div className="flex items-center gap-4 shrink-0">
+                <div className="hidden xl:flex flex-col text-right text-xs text-[#E6DAC7] pr-2 border-r border-[#F4E9D7]/10">
+                  <span>
+                    Pres: <strong className="text-[#F4E9D7]">{candidate?.name}</strong>
+                  </span>
+                  <span>
+                    Canc: <strong className="text-[#F4E9D7]">{nominatedChancellor?.name}</strong>
+                  </span>
+                </div>
 
-                  return (
-                    <div key={p.id} className="flex flex-col items-center gap-1 w-16">
-                      <div className="perspective-1000 w-16 h-11">
-                        {p.hasVoted || revealed ? (
-                          <motion.img
-                            key={`${p.id}-${revealed ? p.revealedVote : 'back'}`}
-                            src={revealed ? voteImg : ASSETS.cards.voteBack}
-                            alt={`${p.name} voto`}
-                            initial={{ rotateY: revealed ? 90 : 0, scale: 0.9 }}
-                            animate={{ rotateY: 0, scale: 1 }}
-                            transition={{ duration: 0.35 }}
-                            className={`w-16 h-11 object-cover rounded shadow border-2 ${
-                              revealed
-                                ? p.revealedVote === 'JA'
-                                  ? 'border-[#73C4D4]'
-                                  : 'border-[#DF4A30]'
-                                : 'border-[#F4E9D7]/20'
-                            }`}
-                            referrerPolicy="no-referrer"
-                          />
-                        ) : (
-                          <div className="w-16 h-11 rounded border border-dashed border-[#F4E9D7]/20 flex items-center justify-center text-[10px] text-[#8E8477]">
-                            ...
-                          </div>
-                        )}
+                <div
+                  className={
+                    compactGrid
+                      ? 'grid grid-cols-5 gap-x-2 gap-y-1.5'
+                      : 'flex items-center gap-2.5'
+                  }
+                >
+                  {aliveVoters.map((p) => {
+                    const revealed = publicState.phase === 'VOTE_RESULT' && p.revealedVote;
+                    const voteImg =
+                      p.revealedVote === 'JA'
+                        ? ASSETS.cards.voteJa
+                        : p.revealedVote === 'NEIN'
+                          ? ASSETS.cards.voteNein
+                          : ASSETS.cards.voteBack;
+                    const cardSize = compactGrid ? 'w-14 h-9' : 'w-16 h-11';
+                    const colWidth = compactGrid ? 'w-14' : 'w-16';
+
+                    return (
+                      <div key={p.id} className={`flex flex-col items-center gap-0.5 ${colWidth}`}>
+                        <div className={`perspective-1000 ${cardSize}`}>
+                          {p.hasVoted || revealed ? (
+                            <motion.img
+                              key={`${p.id}-${revealed ? p.revealedVote : 'back'}`}
+                              src={revealed ? voteImg : ASSETS.cards.voteBack}
+                              alt={`${p.name} voto`}
+                              initial={{ rotateY: revealed ? 90 : 0, scale: 0.9 }}
+                              animate={{ rotateY: 0, scale: 1 }}
+                              transition={{ duration: 0.35 }}
+                              className={`${cardSize} object-cover rounded shadow border-2 ${
+                                revealed
+                                  ? p.revealedVote === 'JA'
+                                    ? 'border-[#73C4D4]'
+                                    : 'border-[#DF4A30]'
+                                  : 'border-[#F4E9D7]/20'
+                              }`}
+                              referrerPolicy="no-referrer"
+                            />
+                          ) : (
+                            <div
+                              className={`${cardSize} rounded border border-dashed border-[#F4E9D7]/20 flex items-center justify-center text-[10px] text-[#8E8477]`}
+                            >
+                              ...
+                            </div>
+                          )}
+                        </div>
+                        <span className="text-[10px] font-medium text-[#E6DAC7] truncate w-full text-center">
+                          {p.name}
+                        </span>
                       </div>
-                      <span className="text-[11px] font-medium text-[#E6DAC7] truncate w-full text-center">
-                        {p.name}
-                      </span>
-                    </div>
-                  );
-                })}
-            </div>
-          </div>
-        )}
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
 
         {isLegislativePhase && (
           <div className="hidden sm:flex items-center gap-4 shrink-0 text-xs text-[#E6DAC7] border-l border-[#F4E9D7]/10 pl-4">

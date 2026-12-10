@@ -82,7 +82,7 @@ function sendJson(ws: WebSocket, payload: ServerWsMessage) {
 }
 
 function resolveOrigin(req: express.Request): string {
-  const configured = process.env.APP_URL?.trim();
+  const configured = process.env.APP_URL?.trim() || process.env.RENDER_EXTERNAL_URL?.trim();
   if (configured && configured !== 'MY_APP_URL') {
     return configured.replace(/\/+$/, '');
   }
@@ -133,7 +133,8 @@ function broadcastRoomState(roomCode: string) {
   const room = gameManager.getRoom(roomCode);
   if (!room) return;
   const publicState = gameManager.buildPublicState(room);
-  const baseOrigin = roomOrigins.get(roomCode) || process.env.APP_URL || '';
+  const baseOrigin =
+    roomOrigins.get(roomCode) || process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || '';
   const cleanOrigin = baseOrigin && baseOrigin !== 'MY_APP_URL' ? baseOrigin.replace(/\/+$/, '') : '';
   const joinUrl = cleanOrigin ? `${cleanOrigin}/?room=${roomCode}` : `/?room=${roomCode}`;
 
