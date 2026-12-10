@@ -8,6 +8,8 @@ import type {
   RoomPublicState,
 } from '../shared/types.ts';
 import { ConnectionIndicator } from './ConnectionIndicator.tsx';
+import { FullscreenButton } from './FullscreenButton.tsx';
+import { PWAInstallButton } from './PWAInstallButton.tsx';
 import { RulesModal } from './RulesModal.tsx';
 
 interface MobilePlayerViewProps {
@@ -96,8 +98,9 @@ export function MobilePlayerView({
           <span className="font-mono-tabular">Sala {publicState.roomCode}</span>
         </div>
       </div>
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-1.5 shrink-0">
         <ConnectionIndicator connected={connected} reconnecting={reconnecting} />
+        <FullscreenButton compact />
         <button
           type="button"
           onClick={() => setRulesOpen(true)}
@@ -164,8 +167,9 @@ export function MobilePlayerView({
             </p>
           </div>
         </main>
-        <footer className="p-4 text-center text-xs text-[#B6AA99] shrink-0">
-          Mantén esta pestaña abierta durante el juego.
+        <footer className="p-4 flex flex-col items-center gap-2 text-center text-xs text-[#B6AA99] shrink-0">
+          <PWAInstallButton compact />
+          <span>Mantén esta pestaña abierta durante el juego.</span>
         </footer>
         <RulesModal open={rulesOpen} onClose={() => setRulesOpen(false)} />
       </div>
@@ -216,7 +220,7 @@ export function MobilePlayerView({
                     <img
                       src={privateState.roleCard}
                       alt={`Tu rol: ${privateState.role}`}
-                      className="max-h-[24dvh] w-auto rounded-xl shadow-xl object-contain pointer-events-none"
+                      className="max-h-[22dvh] w-auto rounded-xl shadow-xl object-contain pointer-events-none"
                       referrerPolicy="no-referrer"
                     />
                   )}
@@ -224,35 +228,35 @@ export function MobilePlayerView({
                     <img
                       src={privateState.partyCard}
                       alt={`Partido: ${privateState.party}`}
-                      className="max-h-[18dvh] w-auto rounded-lg shadow-lg object-contain pointer-events-none"
+                      className="max-h-[16dvh] w-auto rounded-lg shadow-lg object-contain pointer-events-none"
                       referrerPolicy="no-referrer"
                     />
                   )}
                 </div>
 
                 <div
-                  className={`w-full rounded-xl px-3 py-1.5 text-center border ${
+                  className={`w-full rounded-xl px-3.5 py-2 text-center border ${
                     roleGoal.isLiberal
                       ? 'bg-[#458997]/15 border-[#458997]/40'
                       : 'bg-[#DF4A30]/12 border-[#DF4A30]/35'
                   }`}
                 >
                   <div
-                    className={`text-[10px] uppercase tracking-wider font-semibold ${
+                    className={`text-xs uppercase tracking-wider font-semibold mb-0.5 ${
                       roleGoal.isLiberal ? 'text-[#73C4D4]' : 'text-[#FF9985]'
                     }`}
                   >
                     {roleGoal.title}
                   </div>
-                  <p className="text-[11px] leading-snug text-[#F4E9D7]">{roleGoal.text}</p>
+                  <p className="text-[13px] leading-snug text-[#F4E9D7]">{roleGoal.text}</p>
                 </div>
 
                 {privateState.knownAllies.length > 0 ? (
-                  <div className="w-full rounded-xl bg-[#DF4A30]/15 border border-[#DF4A30]/40 px-3 py-1.5 text-center">
-                    <div className="text-[10px] uppercase tracking-wider font-semibold text-[#FF9985] mb-0.5">
+                  <div className="w-full rounded-xl bg-[#DF4A30]/15 border border-[#DF4A30]/40 px-3.5 py-2 text-center">
+                    <div className="text-xs uppercase tracking-wider font-semibold text-[#FF9985] mb-0.5">
                       Tus aliados secretos
                     </div>
-                    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 text-xs text-[#F4E9D7]">
+                    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 text-[13px] text-[#F4E9D7]">
                       {privateState.knownAllies.map((ally) => (
                         <span key={ally.id}>
                           <strong>{ally.name}</strong> ({ally.role})
@@ -261,11 +265,11 @@ export function MobilePlayerView({
                     </div>
                   </div>
                 ) : (
-                  <div className="w-full rounded-xl bg-[#1D1B19]/90 border border-[#F4E9D7]/10 px-3 py-1.5 text-center">
-                    <div className="text-[10px] uppercase tracking-wider font-semibold text-[#D6A84A] mb-0.5">
+                  <div className="w-full rounded-xl bg-[#1D1B19]/90 border border-[#F4E9D7]/10 px-3.5 py-2 text-center">
+                    <div className="text-xs uppercase tracking-wider font-semibold text-[#D6A84A] mb-0.5">
                       Recomendación estratégica
                     </div>
-                    <p className="text-[11px] leading-snug text-[#E6DAC7]">
+                    <p className="text-[13px] leading-snug text-[#E6DAC7]">
                       {privateState.strategicTip}
                     </p>
                   </div>
@@ -395,14 +399,14 @@ export function MobilePlayerView({
           referrerPolicy="no-referrer"
         />
       )}
-      <div className="max-w-xs text-xs text-[#E6DAC7] bg-[#262320] border border-[#F4E9D7]/15 rounded-xl px-4 py-2">
+      <div className="max-w-xs text-[13px] leading-snug text-[#E6DAC7] bg-[#262320] border border-[#F4E9D7]/15 rounded-xl px-4 py-2">
         <strong className={roleGoal.isLiberal ? 'text-[#73C4D4]' : 'text-[#FF9985]'}>
           {roleGoal.title}:
         </strong>{' '}
         {roleGoal.text}
       </div>
       {privateState.knownAllies.length > 0 && (
-        <div className="text-xs text-[#F4E9D7] bg-[#DF4A30]/20 border border-[#DF4A30]/40 rounded-xl px-4 py-2">
+        <div className="text-[13px] text-[#F4E9D7] bg-[#DF4A30]/20 border border-[#DF4A30]/40 rounded-xl px-4 py-2">
           Aliados:{' '}
           {privateState.knownAllies.map((a) => `${a.name} (${a.role})`).join(', ')}
         </div>
@@ -460,7 +464,7 @@ export function MobilePlayerView({
             </div>
 
             {blockedPlayers.length > 0 && (
-              <div className="rounded-xl bg-[#262320]/90 border border-[#F4E9D7]/10 px-3 py-2 text-[11px] leading-snug text-[#B6AA99] shrink-0">
+              <div className="rounded-xl bg-[#262320]/90 border border-[#F4E9D7]/15 px-3.5 py-2.5 text-[13px] leading-snug text-[#E6DAC7] shrink-0">
                 <span className="text-[#D6A84A] font-semibold">No elegibles esta ronda: </span>
                 {blockedPlayers
                   .map(

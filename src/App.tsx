@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, BookOpen, Smartphone, Tv } from 'lucide-react';
+import { FullscreenButton } from './components/FullscreenButton.tsx';
 import { MobilePlayerView } from './components/MobilePlayerView.tsx';
+import { PWAInstallButton } from './components/PWAInstallButton.tsx';
 import { RulesModal } from './components/RulesModal.tsx';
 import { SmartTVView } from './components/SmartTVView.tsx';
+import { useFullscreen } from './hooks/useFullscreen.ts';
 import { useGameSocket } from './hooks/useGameSocket.ts';
 import { useWakeLock } from './hooks/useWakeLock.ts';
 import { ASSETS } from './shared/assets.ts';
@@ -73,6 +76,7 @@ export default function App() {
 
   // Keep phone/TV screen awake while in an active room
   useWakeLock(Boolean(session));
+  const { enterFullscreen } = useFullscreen();
 
   const attachMessage: ClientWsMessage | null = useMemo(() => {
     if (!session) return null;
@@ -128,6 +132,7 @@ export default function App() {
   }, [session, urlRoomParam]);
 
   const handleCreateRoom = async () => {
+    void enterFullscreen();
     setBusy(true);
     setErrorMsg(null);
     try {
@@ -167,6 +172,7 @@ export default function App() {
       return;
     }
 
+    void enterFullscreen();
     setBusy(true);
     setErrorMsg(null);
     try {
@@ -252,18 +258,22 @@ export default function App() {
   // Landing / Join Screen (Responsive for Smart TV & Mobile, zero scroll)
   return (
     <div className="h-dvh w-screen overflow-hidden bg-broadsheet flex flex-col justify-between p-5 md:p-8">
-      <header className="flex items-center justify-between shrink-0">
-        <div className="text-xs font-medium text-[#B6AA99]">
+      <header className="flex items-center justify-between gap-3 shrink-0">
+        <div className="text-xs font-medium text-[#B6AA99] truncate">
           Mesa presencial · Smart TV y Celulares
         </div>
-        <button
-          type="button"
-          onClick={() => setRulesOpen(true)}
-          className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#262320] border border-[#F4E9D7]/12 hover:bg-[#312d29] text-xs font-medium text-[#F4E9D7] transition-colors cursor-pointer"
-        >
-          <BookOpen className="w-4 h-4 text-[#D6A84A]" />
-          Reglamento
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <PWAInstallButton />
+          <FullscreenButton />
+          <button
+            type="button"
+            onClick={() => setRulesOpen(true)}
+            className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#262320] border border-[#F4E9D7]/12 hover:bg-[#312d29] text-xs font-medium text-[#F4E9D7] transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <BookOpen className="w-4 h-4 text-[#D6A84A]" />
+            Reglamento
+          </button>
+        </div>
       </header>
 
       <main className="flex-1 min-h-0 flex items-center justify-center">

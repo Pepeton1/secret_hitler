@@ -18,7 +18,9 @@ import type { ClientWsMessage, RoomPublicState } from '../shared/types.ts';
 import { soundFX } from '../utils/sound.ts';
 import { ConnectionIndicator } from './ConnectionIndicator.tsx';
 import { FireworksCanvas } from './FireworksCanvas.tsx';
+import { FullscreenButton } from './FullscreenButton.tsx';
 import { RulesModal } from './RulesModal.tsx';
+import { useFullscreen } from '../hooks/useFullscreen.ts';
 
 interface SmartTVViewProps {
   publicState: RoomPublicState;
@@ -81,6 +83,7 @@ export function SmartTVView({
   const [muted, setMuted] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [confirmCloseOpen, setConfirmCloseOpen] = useState(false);
+  const { enterFullscreen } = useFullscreen();
 
   const prevLibRef = useRef(publicState.liberalPolicies);
   const prevFasRef = useRef(publicState.fascistPolicies);
@@ -243,8 +246,9 @@ export function SmartTVView({
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <ConnectionIndicator connected={connected} reconnecting={reconnecting} />
+            <FullscreenButton />
             <button
               type="button"
               onClick={() => setRulesOpen(true)}
@@ -317,7 +321,10 @@ export function SmartTVView({
               <button
                 type="button"
                 disabled={!canStart}
-                onClick={() => send({ type: 'HOST_START_GAME' })}
+                onClick={() => {
+                  void enterFullscreen();
+                  send({ type: 'HOST_START_GAME' });
+                }}
                 className={`w-full py-3.5 px-6 rounded-xl font-display text-xl tracking-wider uppercase transition-all cursor-pointer ${
                   canStart
                     ? 'bg-[#DF4A30] hover:bg-[#c83f28] text-[#F4E9D7] shadow-lg'
@@ -415,6 +422,7 @@ export function SmartTVView({
           />
           <div className="flex items-center gap-3">
             <ConnectionIndicator connected={connected} reconnecting={reconnecting} />
+            <FullscreenButton />
             <button
               type="button"
               onClick={toggleMute}
@@ -521,6 +529,7 @@ export function SmartTVView({
             <p className="text-xs sm:text-sm text-[#F4E9D7]/90">{publicState.subAnnouncement}</p>
           </div>
           <div className="flex items-center gap-3">
+            <FullscreenButton />
             <button
               type="button"
               onClick={toggleMute}
@@ -758,6 +767,8 @@ export function SmartTVView({
 
           <ConnectionIndicator connected={connected} reconnecting={reconnecting} />
 
+          <FullscreenButton />
+
           <button
             type="button"
             onClick={toggleMute}
@@ -846,7 +857,7 @@ export function SmartTVView({
                   {p.name}
                 </div>
 
-                <div className="h-4 flex items-center gap-1 overflow-hidden">
+                <div className="h-5 flex items-center gap-1 overflow-hidden">
                   {isPres && (
                     <img
                       src={ASSETS.markers.presidentSign}
@@ -864,10 +875,10 @@ export function SmartTVView({
                     />
                   )}
                   {!isPres && !isChan && !p.alive && (
-                    <span className="text-[10px] text-[#DF4A30]">Ejecutado</span>
+                    <span className="text-xs font-medium text-[#DF4A30]">Ejecutado</span>
                   )}
                   {!isPres && !isChan && p.alive && isTermLimited && (
-                    <span className="text-[10px] text-[#D6A84A] truncate">
+                    <span className="text-xs font-medium text-[#D6A84A] truncate">
                       {p.isLastChancellor ? 'Últ. Canciller' : 'Últ. Presidente'}
                     </span>
                   )}
