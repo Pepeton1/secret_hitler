@@ -1,0 +1,48 @@
+export const ASSETS = {
+  logo: '/assets/aistudio/Logo_Secret_Hitler_cf352ea7.png',
+  rulesPdf: '/assets/aistudio/Reglamento_Secret_Hitler_ea567f3d.pdf',
+  boards: {
+    liberal: '/assets/aistudio/Tablero_Liberal_6ae40729.jpg',
+    fascist56: '/assets/aistudio/Tablero_Fascista56_6e6c76a4.jpg',
+    fascist78: '/assets/aistudio/Tablero_Fascista78_93285af9.jpg',
+    fascist910: '/assets/aistudio/Tablero_Fascista910_16e62f69.jpg',
+  },
+  cards: {
+    roleBack: '/assets/aistudio/Reverso_Rol_b20ab520.jpg',
+    partyBack: '/assets/aistudio/Reverso_Partido_f14e30ff.jpg',
+    partyLiberal: '/assets/aistudio/Partido_Liberal_d73d2c0e.jpg',
+    partyFascist: '/assets/aistudio/Partido_Fascista_bf03740f.jpg',
+    voteBack: '/assets/aistudio/Reverso_Voto_b328c5ca.jpg',
+    voteJa: '/assets/aistudio/Ja_2c5374b2.jpg',
+    voteNein: '/assets/aistudio/Nein_4fe46337.jpg',
+    policyBack: '/assets/aistudio/Reverso_Ley_d960c379.jpg',
+    policyLiberal: '/assets/aistudio/Ley_Liberal_be367871.jpg',
+    policyFascist: '/assets/aistudio/Ley_Fascista_7126a017.jpg',
+    hitler: '/assets/aistudio/Hitler_70e209a7.jpg',
+    liberals: [
+      '/assets/aistudio/Liberal1_449eb61d.jpg',
+      '/assets/aistudio/Liberal2_6681bf2d.jpg',
+      '/assets/aistudio/Liberal3_819430f4.jpg',
+      '/assets/aistudio/Liberal4_7c064cce.jpg',
+      '/assets/aistudio/Liberal5_06ee4d52.jpg',
+      '/assets/aistudio/Liberal6_34c34dde.jpg',
+    ],
+    fascists: [
+      '/assets/aistudio/Fascista1_04104cc5.jpg',
+      '/assets/aistudio/Fascista2_2b737ce4.jpg',
+      '/assets/aistudio/Fascista3_666c3236.jpg',
+    ],
+  },
+  markers: {
+    rejectedVote: '/assets/aistudio/Votacion_Rechazada_920bde5d.png',
+    presidentSign: '/assets/aistudio/Letrero_Presidente_ac13509d.jpg',
+    chancellorSign: '/assets/aistudio/Letrero_Canciller_0dcf8c64.jpg',
+  },
+  icons: {
+    policyPeek: '/assets/aistudio/Icono_Ojeada_Politica_f32f623d.png',
+    investigate: '/assets/aistudio/Icono_Investigacion_Lealtad_106b0486.png',
+    specialElection: '/assets/aistudio/Icono_Eleccion_Extraordinaria_ffe1c067.png',
+    execution: '/assets/aistudio/Icono_Ejecucion_af092b82.png',
+    veto: '/assets/aistudio/Icono_Veto_286fe540.png',
+  },
+} as const;

@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Oswald", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  --bg-charcoal: #1D1B19;
+  --bg-surface: #282522;
+  --bg-cream: #F4E9D7;
+  --text-cream: #F4E9D7;
+  --text-muted: #B6AA99;
+  --fascist-red: #DF4A30;
+  --liberal-teal: #458997;
+  --gold-brass: #D6A84A;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--bg-charcoal);
+  color: var(--text-cream);
+  font-family: var(--font-sans);
+  overscroll-behavior: none;
+  user-select: none;
+}
+
+input,
+textarea {
+  user-select: text;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 3D Card Flip Utilities */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Subtle paper grain pattern without external images */
+.bg-broadsheet {
+  background-color: #1D1B19;
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(223, 74, 48, 0.09) 0%, transparent 45%),
+    radial-gradient(circle at 84% 88%, rgba(69, 137, 151, 0.09) 0%, transparent 45%);
+}
+
+/* Custom sleek scrollbar only for inside Rules Modal */
+.rules-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.rules-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.04);
+}
+.rules-scroll::-webkit-scrollbar-thumb {
+  background: rgba(244, 233, 215, 0.22);
+  border-radius: 3px;
+}
