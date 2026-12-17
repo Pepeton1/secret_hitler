@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, BookOpen, Smartphone, Tv } from 'lucide-react';
+import { ArrowLeft, BookOpen, Home, Smartphone, Tv } from 'lucide-react';
 import { FullscreenButton } from './components/FullscreenButton.tsx';
 import { MobilePlayerView } from './components/MobilePlayerView.tsx';
 import { PWAInstallButton } from './components/PWAInstallButton.tsx';
@@ -259,8 +259,19 @@ export default function App() {
   return (
     <div className="h-dvh w-screen overflow-hidden bg-broadsheet flex flex-col justify-between p-5 md:p-8">
       <header className="flex items-center justify-between gap-3 shrink-0">
-        <div className="text-xs font-medium text-[#B6AA99] truncate">
-          Mesa presencial · Smart TV y Celulares
+        <div className="flex items-center gap-3 min-w-0">
+          <a
+            href="https://pepeton1.github.io/ficha_tablero/"
+            className="min-h-[44px] inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#262320] border border-[#F4E9D7]/12 hover:bg-[#312d29] text-xs font-medium text-[#F4E9D7] transition-colors whitespace-nowrap shrink-0"
+            aria-label="Ir al menú principal"
+            title="Ir al menú principal"
+          >
+            <Home className="w-4 h-4 text-[#D6A84A]" />
+            <span>Inicio</span>
+          </a>
+          <div className="hidden md:block text-xs font-medium text-[#B6AA99] truncate">
+            Mesa presencial · Smart TV y Celulares
+          </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <PWAInstallButton />
